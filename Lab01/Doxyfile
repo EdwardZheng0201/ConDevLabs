@@ -1,0 +1,10 @@
+PROJECT_NAME = "Lab 01 - The Basics"
+OUTPUT_DIRECTORY = doxygen-output
+INPUT = helloThreads.cpp mutualEx.cpp Semaphore.h Semaphore.cpp Documentation.md
+EXTRACT_STATIC = YES
+EXTRACT_ANON_NSPACES = YES
+GENERATE_HTML = YES
+GENERATE_LATEX = NO
+HAVE_DOT = NO
+QUIET = YES
+WARN_IF_UNDOCUMENTED = NO

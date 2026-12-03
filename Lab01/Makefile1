@@ -1,0 +1,14 @@
+# Direct compile example for the thread-ordering program.
+
+CXX = g++
+CXXFLAGS = -std=c++11 -Wall -Wextra -pedantic -pthread
+
+.PHONY: SIMPLE CLEAN
+
+SIMPLE: helloThreads
+
+helloThreads: helloThreads.cpp Semaphore.cpp Semaphore.h
+	$(CXX) $(CXXFLAGS) helloThreads.cpp Semaphore.cpp -o helloThreads
+
+CLEAN:
+	rm -f helloThreads

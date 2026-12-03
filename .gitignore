@@ -1,1 +1,10 @@
 pushCommands.txt
+
+# Lab 01 build and Doxygen output
+/Lab01/*.exe
+/Lab01/*.o
+/Lab01/helloThreads
+/Lab01/mutualEx
+/Lab01/helloThreads-debug
+/Lab01/mutualEx-debug
+/Lab01/doxygen-output/

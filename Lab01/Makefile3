@@ -1,0 +1,25 @@
+# Object-file build with separate debug executables.
+
+CXX = g++
+CXXFLAGS = -std=c++11 -Wall -Wextra -pedantic -pthread
+DEBUGFLAGS = -DDEBUG
+
+.PHONY: all debug CLEAN
+
+all: helloThreads mutualEx
+
+helloThreads: helloThreads.o Semaphore.o
+	$(CXX) $(CXXFLAGS) $^ -o $@
+
+mutualEx: mutualEx.o Semaphore.o
+	$(CXX) $(CXXFLAGS) $^ -o $@
+
+%.o: %.cpp Semaphore.h
+	$(CXX) $(CXXFLAGS) -c $< -o $@
+
+debug:
+	$(CXX) $(CXXFLAGS) $(DEBUGFLAGS) helloThreads.cpp Semaphore.cpp -o helloThreads-debug
+	$(CXX) $(CXXFLAGS) $(DEBUGFLAGS) mutualEx.cpp Semaphore.cpp -o mutualEx-debug
+
+CLEAN:
+	rm -f *.o helloThreads mutualEx helloThreads-debug mutualEx-debug
