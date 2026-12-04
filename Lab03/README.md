@@ -1,12 +1,27 @@
-# Lab 03 - Barrier and Rendezvous
+# Lab 3 – Simple Barrier
 
-This lab covers basic concurrency and synchronization in Go.
+Ten goroutines do Part A and wait for each other. Part B starts after all ten have finished Part A.
 
-to run open terminal and enter:
-go run barrier.go
+Lab 3 on GitHub https://github.com/EdwardZheng0201/ConDevLabs/tree/main/Lab03
 
-in this lab i work with feng guanshuo,mainly on ideas of hwo to work it and translating.
-but i  am uncertain about the rendenzvous, we have discuss a part a1 wait for part b1 and vince versa problem but i didn't understand how to deal with the threadCount:=5.
+## Running it
 
-github:
-https://github.com/EdwardZheng0201/ConDevLabs/tree/main/Lab03
+Open PowerShell in this folder with Go 1.25 or newer. Run each command separately.
+
+{
+
+  go mod download
+
+  go run ./Barrier
+
+}
+
+You should see ten *Part A* lines before any *Part B* lines. The order of the goroutine numbers within each part can vary.
+
+The solution is in *Barrier/barrier.go*. The supplied *rendezvous.go* is a separate starter example. My notes are in *Documentation.md*.
+
+## Licence
+
+The barrier template is copyright Dr. Joseph Kehoe and is licensed under the GNU General Public License, version 3 or later. The notice is at the top of *Barrier/barrier.go* and the full GPL text is in *LICENSE* in this folder.
+
+I worked with Feng Guanshuo to discuss the ideas and help translate the instructions.
