@@ -1,40 +1,33 @@
 package main
 
 import (
-    "fmt"
-    "sync"
+	"fmt"
+	"sync"
 )
-//Global variables shared between functions --A BAD IDEA
-var wg sync.WaitGroup
-var total int64
 
-func adds(n int, theLock *sync.Mutex) bool {
-	for i:=0; i< n; i++ {
-		theLock.Lock()
-		total++
-		theLock.Unlock()
+func addWithMutex(total *int64, lock *sync.Mutex, n int, wg *sync.WaitGroup) {
+	defer wg.Done()
+
+	for i := 0; i < n; i++ {
+		lock.Lock()
+		*total += 1
+		lock.Unlock()
 	}
-	wg.Done() //let waitgroup know we have finished
-	return true
 }
 
 func main() {
+	const workers = 10
+	const increments = 1000
 
-	//theLock will be passed by reference between go routines
-	//better than using a global variable 
-	var theLock sync.Mutex
-	
-	total = 0
-	//the waitgroup is used as a barrier
-	// init it to number of go routines
-	wg.Add(10)
-	
-	//for loop using range option
-	for i:=range 10 {
-		//starting
-		fmt.Println(i)
-		go adds(1000,&theLock)
+	var total int64
+	var lock sync.Mutex
+	var wg sync.WaitGroup
+
+	wg.Add(workers)
+	for i := 0; i < workers; i++ {
+		go addWithMutex(&total, &lock, increments, &wg)
 	}
-	wg.Wait() //wait here until everyone (10 go routines) is done
+
+	wg.Wait()
 	fmt.Println(total)
 }

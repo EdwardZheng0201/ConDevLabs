@@ -6,29 +6,43 @@ import (
 	"time"
 )
 
-// make struct containing channel
-// add init, acquire and release
 type semaphore struct {
-	theCounter chan struct{}
+	slots chan struct{}
 }
 
-// funcAcquite(sem *Semaphore) //// Advice From Darian and Ariel, I just commented it out
+func newSemaphore(capacity int) *semaphore {
+	return &semaphore{slots: make(chan struct{}, capacity)}
+}
+
+// A token occupies one slot. Sending blocks when every slot is taken.
+func (s *semaphore) acquire() {
+	s.slots <- struct{}{}
+}
+
+func (s *semaphore) release() {
+	<-s.slots
+}
+
 func main() {
-	maxGoroutines := 5
-	semaphore := make(chan struct{}, maxGoroutines)
+	const maxConcurrentTasks = 5
+	const taskCount = 20
+
+	sem := newSemaphore(maxConcurrentTasks)
 
 	var wg sync.WaitGroup
-	for i := 0; i < 20; i++ {
-		wg.Add(1)
-		go func(i int) {
-			defer wg.Done()
-			semaphore <- struct{}{}
-			defer func() { <-semaphore }()
+	wg.Add(taskCount)
 
-			// Simulate a task
-			fmt.Printf("Running task %d\n", i)
+	for i := 0; i < taskCount; i++ {
+		go func(task int) {
+			defer wg.Done()
+
+			sem.acquire()
+			defer sem.release()
+
+			fmt.Printf("Running task %d\n", task)
 			time.Sleep(2 * time.Second)
 		}(i)
 	}
+
 	wg.Wait()
 }

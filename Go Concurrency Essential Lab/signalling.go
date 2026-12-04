@@ -3,39 +3,30 @@ package main
 import (
 	"fmt"
 	"sync"
-	"time"
 )
-//Global variables shared between functions --A BAD IDEA
-
-
-
-
 
 func main() {
-	var wg sync.WaitGroup
-	barrier := make(chan bool)
+	ready := make(chan struct{})
 
-	doStuffOne:= func() bool {
-		fmt.Println("StuffOne - Part A")
-		//wait here
-		barrier <- true
-		fmt.Println("StuffOne - PartB")
-		wg.Done()
-		return true
-	}
-	doStuffTwo := func () bool {
-		time.Sleep(time.Second*5)
-		fmt.Println("StuffTwo - Part A")
-		//wait here
-	
-		<-barrier
-		fmt.Println("StuffTwo - PartB")
-		wg.Done()
-		return true
-	}
+	var wg sync.WaitGroup
 	wg.Add(2)
-	go doStuffOne()
-	go doStuffTwo()
-	wg.Wait() //wait here until everyone (10 go routines) is done
-	
+
+	go func() {
+		defer wg.Done()
+
+		fmt.Println("StuffOne - Part A")
+		// The send waits until the other goroutine reaches its receive.
+		ready <- struct{}{}
+		fmt.Println("StuffOne - Part B")
+	}()
+
+	go func() {
+		defer wg.Done()
+
+		fmt.Println("StuffTwo - Part A")
+		<-ready
+		fmt.Println("StuffTwo - Part B")
+	}()
+
+	wg.Wait()
 }

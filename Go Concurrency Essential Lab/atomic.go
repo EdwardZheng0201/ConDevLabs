@@ -1,36 +1,31 @@
 package main
 
 import (
-    "fmt"
+	"fmt"
 	"sync"
 	"sync/atomic"
 )
-//Global variables shared between functions --A BAD IDEA
-var wg sync.WaitGroup
 
+func addAtomic(total *atomic.Int64, n int, wg *sync.WaitGroup) {
+	defer wg.Done()
 
-func addsAtomic(n int, total *atomic.Int64) bool {
-	for i:=0; i< n; i++ {
+	for i := 0; i < n; i++ {
 		total.Add(1)
 	}
-	wg.Done() //let waitgroup know we have finished
-	return true
 }
 
 func main() {
+	const workers = 10
+	const increments = 1000
 
-var total atomic.Int64
+	var total atomic.Int64
+	var wg sync.WaitGroup
 
-	
-	//for loop using range option
-	for i:=range 10 {
-		//the waitgroup is used as a barrier
-		// init it to number of go routines
-	        wg.Add(1)
-		fmt.Println("go Routine ", i)
-		go addsAtomic(1000,&total)
+	wg.Add(workers)
+	for i := 0; i < workers; i++ {
+		go addAtomic(&total, increments, &wg)
 	}
-	wg.Wait() //wait here until everyone (10 go routines) is done
+
+	wg.Wait()
 	fmt.Println(total.Load())
-	
 }
